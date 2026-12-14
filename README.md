@@ -22,13 +22,6 @@ Production blockers include persistent storage, authentication, tenant/branch is
 - In-process idempotency and stock ledger.
 - Local HTTP API, browser demo and Node.js CI.
 
-## Recondition House prototype
-
-- Individual motorcycle and scooter asset records.
-- Chassis/engine/registration duplicate checks.
-- Repair cost tracking and per-vehicle gross profit.
-- Helmet SKU inventory and sales.
-- Staff directory, attendance and monthly payroll drafts.
 
 ## Engineering rules
 
