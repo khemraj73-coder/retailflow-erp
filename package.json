@@ -1,0 +1,14 @@
+{
+  "name": "retailflow-erp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "test": "node --test packages/domain/test/*.test.js apps/api/test/*.test.js",
+    "dev:api": "npm run dev --workspace @retailflow/api",
+    "dev:web": "npm run dev --workspace @retailflow/web",
+    "check": "npm test"
+  }
+}
