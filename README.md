@@ -2,10 +2,9 @@
 
 **Owner:** Khemraj Bhattarai · [@Khemraj73-coder](https://github.com/Khemraj73-coder) · [Khemraj73@gmail.com](mailto:Khemraj73@gmail.com)
 
-This repository contains two distinct commercial product foundations:
+This repository contains **RetailFlow ERP only** — a universal retail management product for grocery, fashion, electronics, hardware and other shops.
 
-- **RetailFlow ERP** — general retail and quantity-based inventory for grocery, fashion, electronics, hardware and other shops.
-- **Recondition House** — asset-based used motorcycle/scooter trading, helmet stock, repair costs, staff, attendance and payroll workflows. See [Recondition House product specification](docs/RECONDITION_HOUSE.md).
+**Recondition House** is the separate commercial product maintained at [khemraj73-coder/Recondition-House](https://github.com/khemraj73-coder/Recondition-House). The earlier Recondition House code in this repository is a historical prototype, not the active product source.
 
 The owner's **Shuvam Recondition House** remains a separate private, own-business application and is not the commercial product sold to other shops.
 
@@ -21,7 +20,6 @@ Production blockers include persistent storage, authentication, tenant/branch is
 - Integer minor-unit money representation.
 - In-process idempotency and stock ledger.
 - Local HTTP API, browser demo and Node.js CI.
-
 
 ## Engineering rules
 
