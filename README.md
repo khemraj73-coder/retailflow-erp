@@ -1,69 +1,50 @@
-# RetailFlow ERP — Universal Retail ERP
+# RetailFlow ERP — Khemraj73-coder Product Suite
 
-**Owner:** Khemraj Bhattarai · [@Khemraj73-coder](https://github.com/Khemraj73-coder)  
-**Status:** Active development · MVP foundation  
-**Platforms (product target):** Web, Windows, macOS, Linux, Android and iOS
+**Owner:** Khemraj Bhattarai · [@Khemraj73-coder](https://github.com/Khemraj73-coder) · [Khemraj73@gmail.com](mailto:Khemraj73@gmail.com)
 
-RetailFlow ERP is a multi-platform, offline-capable retail operations platform for independent shops and growing retailers: grocery/kirana, wholesale, fashion, mobile/electronics, hardware, stationery and general retail.
+This repository contains two distinct commercial product foundations:
 
-> This repository currently contains an executable MVP foundation and domain tests. It is **not production-ready**: authentication, persistent database, tenant isolation, durable offline sync, backup/restore, platform packaging, security review and real-device acceptance are release blockers.
+- **RetailFlow ERP** — general retail and quantity-based inventory for grocery, fashion, electronics, hardware and other shops.
+- **Recondition House** — asset-based used motorcycle/scooter trading, helmet stock, repair costs, staff, attendance and payroll workflows. See [Recondition House product specification](docs/RECONDITION_HOUSE.md).
 
-## Current MVP foundation
+The owner's **Shuvam Recondition House** remains a separate private, own-business application and is not the commercial product sold to other shops.
 
-- Framework-independent retail domain logic.
+## Repository status
+
+Active development. The repository has passing CI for the original RetailFlow MVP baseline, and Recondition House domain workflows are being added with automated tests. Neither product is production-ready.
+
+Production blockers include persistent storage, authentication, tenant/branch isolation, server-side authorization, durable offline sync, backup/restore, complete user interfaces, platform packaging, security review and real-customer acceptance testing.
+
+## RetailFlow MVP
+
+- Product catalog, stock receipt and sale flow.
 - Integer minor-unit money representation.
-- Product catalog and stock receiving.
-- Sale completion with stock deduction, immutable sale record and idempotency protection.
-- Minimal local-development HTTP API and browser demo.
-- Automated Node.js tests and GitHub Actions CI.
+- In-process idempotency and stock ledger.
+- Local HTTP API, browser demo and Node.js CI.
 
-## Quick start
+## Recondition House prototype
 
-Requirements: Node.js 22 or newer, npm 10 or newer.
+- Individual motorcycle and scooter asset records.
+- Chassis/engine/registration duplicate checks.
+- Repair cost tracking and per-vehicle gross profit.
+- Helmet SKU inventory and sales.
+- Staff directory, attendance and monthly payroll drafts.
+
+## Engineering rules
+
+- Financial values use integer minor units and explicit ISO currency.
+- All stock and money changes require traceable ledger entries.
+- Production operations must be transactional and tenant-scoped.
+- No real customer data, identity documents or production secrets in source control.
+- Product-specific legal, tax and safety requirements must be reviewed for each launch country.
+
+## Local development
+
+Requirements: Node.js 22+ and npm 10+.
 
 ```bash
 npm install
 npm test
-npm run dev:api
 ```
 
-Open `http://localhost:4173` for the local demo after starting the API in a second terminal:
-
-```bash
-npm run dev:web
-```
-
-API: `http://localhost:3000`  
-Health: `GET /health`
-
-## Repository structure
-
-- `apps/api` — local-development HTTP API.
-- `apps/web` — browser demo client.
-- `packages/domain` — business rules and in-memory application service.
-- `docs` — requirements, architecture, roadmap and security baseline.
-
-## Non-negotiable engineering rules
-
-- Money is integer minor units with an explicit ISO currency code.
-- Stock is changed only through ledger movements.
-- Sale, sale lines, stock deduction and idempotency record are applied atomically within the current process.
-- Never silently overwrite financial or stock history; use compensating transactions.
-- Every server request must eventually enforce organization/branch authorization.
-- No real customer data, secrets, payment-card data or production credentials in this repository.
-- No claims of tax, pharmacy, fiscal-device or accounting compliance without jurisdiction-specific review.
-
-## Roadmap
-
-1. MVP domain + API + browser demo (current foundation).
-2. Persistent database, migrations, authentication and tenant isolation.
-3. Returns, purchasing, supplier/customer ledgers, cashbook and reports.
-4. Durable offline-first clients and conflict-aware synchronization.
-5. Windows/macOS/Linux desktop and Android/iOS builds.
-6. Backup/restore drills, security testing, signed releases and pilot operations.
-
-See [Product Requirements](docs/PRODUCT_REQUIREMENTS.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Security](docs/SECURITY.md).
-
-## Contact
-
-[Khemraj73@gmail.com](mailto:Khemraj73@gmail.com) · [GitHub](https://github.com/Khemraj73-coder)
+RetailFlow local API and browser demo are documented in the original README history and app scripts. Recondition House currently exposes domain logic only; its production API and UI are still to be built.
