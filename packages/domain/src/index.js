@@ -40,6 +40,7 @@ export class RetailStore {
     const product = this.#products.get(requiredText(input.productId, "productId"));
     if (!product) throw new DomainError("PRODUCT_NOT_FOUND", "Product not found", 404);
     const quantity = positiveInteger(input.quantity, "quantity");
+    if (!Number.isSafeInteger(product.stockQuantity + quantity)) throw new DomainError("QUANTITY_OVERFLOW", "Stock quantity exceeds supported range");
     const movement = { id: this.#id("mov"), productId: product.id, type: "RECEIPT", quantity, reference: String(input.reference || "").slice(0, 100), createdAt: new Date().toISOString() };
     product.stockQuantity += quantity;
     this.#movements.push(movement);
@@ -47,14 +48,21 @@ export class RetailStore {
   }
   completeSale(input = {}) {
     const key = requiredText(input.idempotencyKey, "idempotencyKey");
-    if (this.#idempotency.has(key)) return { ...this.#sales.get(this.#idempotency.get(key)), replayed: true };
     if (!Array.isArray(input.items) || input.items.length === 0) throw new DomainError("EMPTY_SALE", "At least one sale item is required");
     const currency = currencyCode(input.currency || "QAR");
     const aggregated = new Map();
     for (const item of input.items) {
       const productId = requiredText(item.productId, "productId");
       const quantity = positiveInteger(item.quantity, "quantity");
-      aggregated.set(productId, (aggregated.get(productId) || 0) + quantity);
+      const nextQuantity = (aggregated.get(productId) || 0) + quantity;
+      if (!Number.isSafeInteger(nextQuantity)) throw new DomainError("QUANTITY_OVERFLOW", "Sale quantity exceeds supported range");
+      aggregated.set(productId, nextQuantity);
+    }
+    const fingerprint = currency + "|" + [...aggregated].sort(([a], [b]) => a.localeCompare(b)).map(([id, quantity]) => id + ":" + quantity).join("|");
+    if (this.#idempotency.has(key)) {
+      const prior = this.#idempotency.get(key);
+      if (prior.fingerprint !== fingerprint) throw new DomainError("IDEMPOTENCY_CONFLICT", "Idempotency key was already used for a different sale");
+      return { ...this.#sales.get(prior.saleId), replayed: true };
     }
     let totalMinor = 0;
     const lines = [];
@@ -76,7 +84,7 @@ export class RetailStore {
     }
     const sale = { id: this.#id("sal"), currency, totalMinor, lines, status: "COMPLETED", idempotencyKey: key, createdAt: new Date().toISOString() };
     this.#sales.set(sale.id, sale);
-    this.#idempotency.set(key, sale.id);
+    this.#idempotency.set(key, { saleId: sale.id, fingerprint });
     return { ...sale, replayed: false };
   }
   getMovements() { return this.#movements.map(m => ({ ...m })); }
