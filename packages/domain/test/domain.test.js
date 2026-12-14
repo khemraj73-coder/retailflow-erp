@@ -43,3 +43,18 @@ test("rejects unsafe money and invalid currency", () => {
   assert.throws(() => store.createProduct({ name: "Bad", sku: "BAD", priceMinor: 0 }), /positive integer/);
   assert.throws(() => store.createProduct({ name: "Bad", sku: "BAD", currency: "RIAL", priceMinor: 100 }), /3-letter ISO/);
 });
+
+test("idempotency key cannot be reused for a different sale payload", () => {
+  const { store, product } = setup();
+  store.completeSale({ idempotencyKey: "same-key", currency: "QAR", items: [{ productId: product.id, quantity: 1 }] });
+  assert.throws(() => store.completeSale({ idempotencyKey: "same-key", currency: "QAR", items: [{ productId: product.id, quantity: 2 }] }), /different sale/);
+  assert.equal(store.listProducts()[0].stockQuantity, 9);
+});
+
+test("rejects stock and aggregated sale quantity overflow", () => {
+  const store = new RetailStore();
+  const product = store.createProduct({ name: "Bulk", sku: "BULK", currency: "QAR", priceMinor: 1 });
+  store.receiveStock({ productId: product.id, quantity: Number.MAX_SAFE_INTEGER });
+  assert.throws(() => store.receiveStock({ productId: product.id, quantity: 1 }), /Stock quantity exceeds/);
+  assert.throws(() => store.completeSale({ idempotencyKey: "overflow", currency: "QAR", items: [{ productId: product.id, quantity: Number.MAX_SAFE_INTEGER }, { productId: product.id, quantity: 1 }] }), /Sale quantity exceeds/);
+});
