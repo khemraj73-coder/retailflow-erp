@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetailFlow ERP — MVP Demo</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#172033;background:#f4f6fb}*{box-sizing:border-box}body{margin:0}.shell{max-width:1080px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:24px;font-weight:800}.tag{font-size:12px;background:#fff0c2;padding:7px 10px;border-radius:99px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.panel{background:white;border:1px solid #e4e8f0;border-radius:16px;padding:20px;box-shadow:0 4px 20px #18223a0b}h2{margin-top:0;font-size:18px}label{display:block;font-size:13px;color:#536078;margin:12px 0 5px}input{width:100%;padding:11px;border:1px solid #ccd4e2;border-radius:9px;font:inherit}button{margin-top:14px;border:0;border-radius:9px;padding:11px 15px;background:#243b75;color:white;font-weight:700;cursor:pointer}button.secondary{background:#edf1f8;color:#243b75}.row{display:flex;gap:10px}.row>*{flex:1}.muted{color:#68758c;font-size:13px}.status{margin-top:14px;padding:12px;border-radius:10px;background:#eef3ff;white-space:pre-wrap;font-size:13px}.products{margin-top:16px}.product{padding:10px 0;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:12px}.warning{font-size:12px;color:#8a5b00;background:#fff8e8;padding:12px;border-radius:10px;margin-top:18px}@media(max-width:720px){.grid{grid-template-columns:1fr}.shell{padding:16px}.top{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div><div class="brand">RetailFlow ERP</div><div class="muted">Universal Retail · MVP workspace</div></div><span class="tag">Development demo — in-memory only</span></header>
+<div class="grid">
+<section class="panel"><h2>Create product</h2><form id="productForm">
+<label>Product name</label><input name="name" required placeholder="e.g. Rice 5kg">
+<div class="row"><div><label>SKU</label><input name="sku" required placeholder="RICE-5"></div><div><label>Price (QAR)</label><input name="price" type="number" min="0.01" step="0.01" required value="25.00"></div></div>
+<button>Create product</button></form><div id="products" class="products"></div></section>
+<section class="panel"><h2>Receive stock</h2><form id="stockForm"><label>Product ID</label><input name="productId" required placeholder="prd-000001"><label>Quantity</label><input name="quantity" type="number" min="1" step="1" required value="10"><button>Receive stock</button></form>
+<h2 style="margin-top:28px">Complete sale</h2><form id="saleForm"><label>Product ID</label><input name="productId" required placeholder="prd-000001"><label>Quantity</label><input name="quantity" type="number" min="1" step="1" required value="1"><button>Complete sale</button></form></section>
+</div><div id="status" class="status">Starting demo…</div>
+<div class="warning">Prototype notice: this demo stores data in server memory and resets when the API restarts. It has no login, database persistence, tenant isolation, durable backup or production security. Do not enter real customer or business data.</div>
+</main>
+<script>
+const api="http://127.0.0.1:3000";const status=document.querySelector("#status");const money=n=>(n/100).toFixed(2)+" QAR";
+async function request(path,body,headers={}){const r=await fetch(api+path,{method:body?"POST":"GET",headers:{"content-type":"application/json",...headers},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.message||"Request failed");return data}
+async function refresh(){const data=await request("/api/products");document.querySelector("#products").innerHTML="<h2>Products</h2>"+(data.products.map(p=>'<div class="product"><span><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.sku)+' · '+p.id+'</small></span><span>'+money(p.priceMinor)+'<br><small>Stock: '+p.stockQuantity+'</small></span></div>').join("")||'<p class="muted">No products yet.</p>')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelector("#productForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await request("/api/products",{name:f.get("name"),sku:f.get("sku"),currency:"QAR",priceMinor:Math.round(Number(f.get("price"))*100)});status.textContent="Created: "+d.product.id;e.target.reset();await refresh()}catch(err){status.textContent=err.message}};
+document.querySelector("#stockForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await request("/api/stock/receive",{productId:f.get("productId"),quantity:Number(f.get("quantity"))});status.textContent="Stock received. New balance: "+d.movement.resultingStock;await refresh()}catch(err){status.textContent=err.message}};
+document.querySelector("#saleForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await request("/api/sales",{currency:"QAR",items:[{productId:f.get("productId"),quantity:Number(f.get("quantity"))}]},{"idempotency-key":crypto.randomUUID()});status.textContent="Sale completed: "+d.sale.id+" · Total "+money(d.sale.totalMinor);await refresh()}catch(err){status.textContent=err.message}};
+refresh().then(()=>status.textContent="Connected to local RetailFlow API.").catch(()=>status.textContent="Start the API in another terminal: npm run dev:api");
+</script></body></html>
