@@ -14,6 +14,7 @@
     "test": "node --test packages/*/test/*.test.js apps/api/test/*.test.js",
     "dev:api": "npm run dev --workspace @retailflow/api",
     "dev:web": "npm run dev --workspace @retailflow/web",
-    "check": "npm test"
+    "check": "npm test",
+    "dev:recondition-house": "npm run dev --workspace @recondition-house/web-demo"
   }
 }
