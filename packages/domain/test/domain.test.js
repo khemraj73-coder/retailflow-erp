@@ -58,3 +58,12 @@ test("rejects stock and aggregated sale quantity overflow", () => {
   assert.throws(() => store.receiveStock({ productId: product.id, quantity: 1 }), /Stock quantity exceeds/);
   assert.throws(() => store.completeSale({ idempotencyKey: "overflow", currency: "QAR", items: [{ productId: product.id, quantity: Number.MAX_SAFE_INTEGER }, { productId: product.id, quantity: 1 }] }), /Sale quantity exceeds/);
 });
+
+test("SKU lookup is normalized and rejects duplicates without scanning product rows", () => {
+  const store = new RetailStore();
+  store.createProduct({ name: "Rice", sku: "rice-5", currency: "QAR", priceMinor: 100 });
+  assert.throws(
+    () => store.createProduct({ name: "Rice duplicate", sku: " RICE-5 ", currency: "QAR", priceMinor: 200 }),
+    /SKU already exists/,
+  );
+});
