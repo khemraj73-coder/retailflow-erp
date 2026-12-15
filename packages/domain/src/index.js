@@ -17,6 +17,7 @@ const currencyCode = (value) => {
 /** In-memory MVP service. Replace the repository with transactional persistent storage before production. */
 export class RetailStore {
   #products = new Map();
+  #productIdsBySku = new Map();
   #movements = [];
   #sales = new Map();
   #idempotency = new Map();
@@ -31,9 +32,10 @@ export class RetailStore {
     const sku = requiredText(input.sku, "sku").toUpperCase();
     const currency = currencyCode(input.currency || "QAR");
     const priceMinor = positiveInteger(input.priceMinor, "priceMinor");
-    if ([...this.#products.values()].some(p => p.sku === sku)) throw new DomainError("DUPLICATE_SKU", "SKU already exists");
+    if (this.#productIdsBySku.has(sku)) throw new DomainError("DUPLICATE_SKU", "SKU already exists");
     const product = { id: this.#id("prd"), name, sku, currency, priceMinor, stockQuantity: 0, active: true, createdAt: new Date().toISOString() };
     this.#products.set(product.id, product);
+    this.#productIdsBySku.set(sku, product.id);
     return { ...product };
   }
   receiveStock(input = {}) {
