@@ -10,7 +10,7 @@ The owner's **Shuvam Recondition House** remains a separate private, own-busines
 
 ## Repository status
 
-Active development. The repository has passing CI for the original RetailFlow MVP baseline, and Recondition House domain workflows are being added with automated tests. Neither product is production-ready.
+Active development. Automated tests cover the RetailFlow MVP baseline and the Recondition House domain workflows (vehicles, helmets, staff, attendance and payroll drafts), and the CI workflow runs them on every push to `main`. Neither product is production-ready.
 
 Production blockers include persistent storage, authentication, tenant/branch isolation, server-side authorization, durable offline sync, backup/restore, complete user interfaces, platform packaging, security review and real-customer acceptance testing.
 
@@ -38,4 +38,12 @@ npm install
 npm test
 ```
 
-RetailFlow local API and browser demo are documented in the original README history and app scripts. Recondition House currently exposes domain logic only; its production API and UI are still to be built.
+Demo applications (run each in a separate terminal):
+
+```bash
+npm run dev:api                # RetailFlow API at http://127.0.0.1:3000
+npm run dev:web                # RetailFlow browser demo at http://127.0.0.1:4173
+npm run dev:recondition-house  # Recondition House preview at http://127.0.0.1:4180
+```
+
+The RetailFlow API and demo are in-memory development builds. Recondition House exposes a tested domain package plus a browser-local preview; its production API and UI are still to be built. See [apps/recondition-house/README.md](apps/recondition-house/README.md) and [docs/RECONDITION_HOUSE.md](docs/RECONDITION_HOUSE.md).

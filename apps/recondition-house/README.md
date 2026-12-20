@@ -20,6 +20,7 @@ Open http://127.0.0.1:4180.
 - Motorcycle and scooter purchase register.
 - Helmet SKU stock receiving and simple counter-sale demo.
 - Staff directory and daily attendance.
+- Monthly payroll drafts (calculation only; no payment or statutory tax).
 - Responsive desktop/mobile layout and Khemraj73-coder branding.
 
 ## Important limitations

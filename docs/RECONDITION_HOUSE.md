@@ -37,9 +37,9 @@ Recondition House is a commercial, multi-tenant business-management platform for
 - Offline-first workflow, encrypted backup/restore and optional cloud sync.
 - Web, Windows, macOS, Linux, Android and iOS targets.
 
-## Current executable domain foundation
+## Current prototype
 
-Package: `@recondition-house/domain`
+Domain package: `@recondition-house/domain`
 
 - Motorcycle and scooter asset acquisition.
 - Unique chassis, engine, registration and serial checks.
@@ -48,7 +48,12 @@ Package: `@recondition-house/domain`
 - Staff directory, status, attendance and monthly payroll draft.
 - Per-asset ledger and gross profit calculations.
 
-This is still an in-memory development prototype. It is not ready for real business data: persistent database, authentication, tenant isolation, full staff permissions, documents, invoicing, payment allocation, backup/restore, user interface, platform installers and security testing remain required.
+Browser preview: `apps/recondition-house` (`npm run dev:recondition-house`)
+
+- Dashboard, vehicle register, helmet stock, staff directory, attendance and payroll draft screens.
+- Demo records are stored in the browser only; there is no login, server database, encryption, backup or multi-user access.
+
+This is still an in-memory development prototype. It is not ready for real business data: persistent database, authentication, tenant isolation, full staff permissions, documents, invoicing, payment allocation, backup/restore, production user interface, platform installers and security testing remain required.
 
 ## Product boundaries
 

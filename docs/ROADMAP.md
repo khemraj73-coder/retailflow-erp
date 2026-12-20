@@ -1,12 +1,14 @@
 # Roadmap
 
-## Phase 0 — Foundation (in progress)
+## Phase 0 — Foundation
 - [x] Dedicated repository and initial project structure.
 - [x] Domain rules for products, stock receipt and sale.
 - [x] Idempotency protection in the development service.
 - [x] API and browser demo.
 - [x] Automated domain/API tests and CI workflow.
-- [ ] Confirm CI green on GitHub Actions.
+- [x] Confirm CI green on GitHub Actions (CI run 49221596715 passed on `main`).
+- [x] Recondition House domain workflows for vehicles, helmets, staff, attendance and payroll drafts.
+- [x] Recondition House browser preview (local demo only).
 
 ## Phase 1 — Persistent MVP
 - [ ] Select and implement PostgreSQL schema and migrations.

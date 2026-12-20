@@ -17,6 +17,9 @@ test("API supports the product, receiving and idempotent sale vertical slice", a
   const health = await fetch(`${base}/health`).then(r => r.json());
   assert.equal(health.status, "ok");
 
+  const cors = await fetch(`${base}/health`, { headers: { origin: "http://127.0.0.1:4173" } });
+  assert.equal(cors.headers.get("access-control-allow-origin"), "http://127.0.0.1:4173");
+
   const invalid = await fetch(`${base}/api/products`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "" }) });
   assert.equal(invalid.status, 422);
 

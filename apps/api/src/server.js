@@ -4,8 +4,10 @@ import { RetailStore } from "@retailflow/domain";
 const store = new RetailStore();
 const port = Number(process.env.PORT || 3000);
 
+const allowedOrigins = new Set(["http://localhost:4173", "http://127.0.0.1:4173"]);
 function send(res, status, body) {
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "http://localhost:4173", "access-control-allow-headers": "content-type, idempotency-key", "access-control-allow-methods": "GET,POST,OPTIONS" });
+  const origin = res.req?.headers.origin;
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": allowedOrigins.has(origin) ? origin : "http://127.0.0.1:4173", "access-control-allow-headers": "content-type, idempotency-key", "access-control-allow-methods": "GET,POST,OPTIONS" });
   res.end(JSON.stringify(body));
 }
 async function readBody(req) {
@@ -21,7 +23,7 @@ const server = createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, 204, {});
   try {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { status: "ok", service: "retailflow-api", version: "0.1.0", mode: "development-in-memory" });
+    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { status: "ok", service: "retailflow-api", version: "0.2.0", mode: "development-in-memory" });
     if (req.method === "GET" && url.pathname === "/api/products") return send(res, 200, { products: store.listProducts() });
     if (req.method === "POST" && url.pathname === "/api/products") return send(res, 201, { product: store.createProduct(await readBody(req)) });
     if (req.method === "POST" && url.pathname === "/api/stock/receive") return send(res, 201, { movement: store.receiveStock(await readBody(req)) });

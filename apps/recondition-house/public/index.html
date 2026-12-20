@@ -9,7 +9,7 @@
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="mark">RH</div><div><strong>RECONDITION HOUSE</strong><small>by Khemraj73-coder</small></div></div>
 <nav class="nav"><button class="active" data-view="dashboard">▦ &nbsp; Dashboard</button><button data-view="vehicles">🏍 &nbsp; Bikes & Scooters</button><button data-view="helmets">⛑ &nbsp; Helmet Stock</button><button data-view="staff">♙ &nbsp; Staff Management</button><button data-view="attendance">◷ &nbsp; Attendance</button><button data-view="payroll">▤ &nbsp; Payroll</button></nav>
-<div class="sidefoot">Khemraj73-coder<br>Khemraj Bhattarai<br>Khemraj73@gmail.com<br><br>Development preview · v0.1.0</div></aside>
+<div class="sidefoot">Khemraj73-coder<br>Khemraj Bhattarai<br>Khemraj73@gmail.com<br><br>Development preview · v0.2.0</div></aside>
 <main class="main"><header class="top"><div><div class="eyebrow">Business workspace</div><h1 id="heading">Dashboard</h1><div class="owner">Recondition House · Khemraj73-coder</div></div><button class="btn alt" id="reset">Reset demo data</button></header>
 <div class="notice"><strong>Preview only:</strong> Demo records are stored in this browser only. This build has no login, server database, encryption, backup or multi-user access. Do not enter real customer or employee information.</div>
 <section class="section active" id="dashboard"><div class="stats"><div class="stat"><span>Vehicles in stock</span><strong id="vehicleCount">0</strong><small>Motorcycles & scooters</small></div><div class="stat"><span>Helmet units</span><strong id="helmetCount">0</strong><small>Across all SKUs</small></div><div class="stat"><span>Active staff</span><strong id="staffCount">0</strong><small>Team members</small></div><div class="stat"><span>Demo gross profit</span><strong id="profit">NPR 0</strong><small>Completed sales</small></div></div>
@@ -22,7 +22,8 @@
 </main></div>
 <script>
 const KEY="recondition-house-demo-v1";
-const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{vehicles:[],helmets:[],staff:[],attendance:[],payroll:[],sales:[]}}catch{return{vehicles:[],helmets:[],staff:[],attendance:[],payroll:[],sales:[]}}})();
+const DEFAULTS={vehicles:[],helmets:[],staff:[],attendance:[],payroll:[],sales:[]};
+const state=(()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved&&typeof saved==="object"?{...DEFAULTS,...saved}:{...DEFAULTS}}catch{return{...DEFAULTS}}})();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const money=n=>"NPR "+Number(n||0).toLocaleString("en-IN");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

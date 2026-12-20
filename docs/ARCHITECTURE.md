@@ -2,12 +2,14 @@
 
 ## Current implementation
 - Node.js 22 ESM monorepo using npm workspaces.
-- `packages/domain`: framework-independent domain service.
+- `packages/domain`: framework-independent RetailFlow retail domain service.
+- `packages/recondition-house-domain`: Recondition House vehicle, helmet, staff, attendance and payroll rules.
 - `apps/api`: Node built-in HTTP server for local development.
-- `apps/web`: lightweight browser demo.
+- `apps/web`: lightweight RetailFlow browser demo.
+- `apps/recondition-house`: browser-only Recondition House preview backed by local storage.
 - Node built-in test runner; GitHub Actions CI.
 
-The current service is intentionally in-memory and is not suitable for production or real customer data.
+The current services are intentionally in-memory and are not suitable for production or real customer data.
 
 ## Target architecture
 - Web: Next.js / PWA.

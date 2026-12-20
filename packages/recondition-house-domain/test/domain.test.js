@@ -46,3 +46,24 @@ test("rejects double sale, duplicate attendance and invalid employee codes", () 
   store.sellAsset({ assetId: bike.id, salePriceMinor: 12000, idempotencyKey: "s1" });
   assert.throws(() => store.sellAsset({ assetId: bike.id, salePriceMinor: 13000, idempotencyKey: "s2" }), /already sold/);
 });
+
+test("rejects idempotency key reuse with a different sale payload", () => {
+  const store = new ReconditionHouseStore();
+  store.addHelmetStock({ sku: "HELM-02", name: "Open Face", quantity: 5, unitCostMinor: 100000, unitPriceMinor: 150000 });
+  store.sellHelmetStock({ sku: "HELM-02", quantity: 1, idempotencyKey: "same-key" });
+  assert.throws(() => store.sellHelmetStock({ sku: "HELM-02", quantity: 2, idempotencyKey: "same-key" }), /different sale/);
+  assert.equal(store.listHelmetStock()[0].quantity, 4);
+  const bike = store.acquireVehicle({ type: "MOTORCYCLE", title: "Bike", purchaseCostMinor: 10000 });
+  store.sellAsset({ assetId: bike.id, salePriceMinor: 12000, idempotencyKey: "asset-key" });
+  assert.throws(() => store.sellAsset({ assetId: bike.id, salePriceMinor: 13000, idempotencyKey: "asset-key" }), /different sale/);
+});
+
+test("rejects helmet stock overflow and impossible attendance or payroll dates", () => {
+  const store = new ReconditionHouseStore();
+  store.addHelmetStock({ sku: "HELM-03", name: "Bulk", quantity: Number.MAX_SAFE_INTEGER, unitCostMinor: 1, unitPriceMinor: 1 });
+  assert.throws(() => store.addHelmetStock({ sku: "HELM-03", name: "Bulk", quantity: 1, unitCostMinor: 1, unitPriceMinor: 1 }), /quantity exceeds/);
+  assert.throws(() => store.addHelmetStock({ sku: "HELM-04", name: "Pricey", quantity: 2, unitCostMinor: Number.MAX_SAFE_INTEGER, unitPriceMinor: 1 }), /amount exceeds/);
+  const staff = store.addStaff({ employeeCode: "EMP-03", fullName: "Staff Three", role: "SALES" });
+  assert.throws(() => store.recordAttendance({ staffId: staff.id, date: "2026-02-31", status: "PRESENT" }), /YYYY-MM-DD/);
+  assert.throws(() => store.runPayroll({ staffId: staff.id, period: "2026-13" }), /YYYY-MM/);
+});

@@ -17,7 +17,7 @@ Retail owner, manager, cashier, inventory operator, purchasing staff and read-on
 ## Cross-platform target
 Responsive Web/PWA; Windows/macOS/Linux desktop; Android/iOS. Shared domain rules and API contracts. Offline sales must remain usable during connectivity loss and synchronize without duplicate transactions.
 
-## Release 0.1 scope
+## Release 0.2 scope
 Catalog + stock receiving + POS sale + stock deduction + audit trail + idempotency. The current repository contains an in-memory development implementation of this narrow slice only.
 
 ## Explicit exclusions until separately reviewed

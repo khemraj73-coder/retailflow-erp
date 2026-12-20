@@ -89,21 +89,31 @@ export class ReconditionHouseStore {
     const existing = this.#accessories.get(sku);
     if (existing && existing.currency !== code) throw new DomainError("CURRENCY_MISMATCH", "SKU currency cannot be changed");
     const product = existing || { id: this.#id("ACC"), sku, name, quantity: 0, unitCostMinor, unitPriceMinor, currency: code };
-    product.quantity += quantity;
+    const nextQuantity = product.quantity + quantity;
+    if (!Number.isSafeInteger(nextQuantity)) throw new DomainError("QUANTITY_OVERFLOW", "Helmet stock quantity exceeds supported range");
+    const receiptMinor = quantity * unitCostMinor;
+    if (!Number.isSafeInteger(receiptMinor)) throw new DomainError("AMOUNT_OVERFLOW", "Receipt amount exceeds supported range");
+    product.quantity = nextQuantity;
     product.name = name;
     product.unitCostMinor = unitCostMinor;
     product.unitPriceMinor = unitPriceMinor;
     this.#accessories.set(sku, product);
-    this.#ledger.push({ id: this.#id("LED"), accessoryId: product.id, type: "HELMET_STOCK_RECEIPT", quantity, amountMinor: quantity * unitCostMinor, currency: code, createdAt: new Date().toISOString() });
+    this.#ledger.push({ id: this.#id("LED"), accessoryId: product.id, type: "HELMET_STOCK_RECEIPT", quantity, amountMinor: receiptMinor, currency: code, createdAt: new Date().toISOString() });
     return { ...product };
   }
 
   sellHelmetStock(input = {}) {
     const key = required(input.idempotencyKey, "idempotencyKey");
-    if (this.#idempotency.has(key)) return { ...this.#idempotency.get(key), replayed: true };
-    const product = this.#accessories.get(required(input.sku, "sku").toUpperCase());
-    if (!product) throw new DomainError("SKU_NOT_FOUND", "Helmet SKU not found", 404);
+    const sku = required(input.sku, "sku").toUpperCase();
     const quantity = positive(input.quantity, "quantity");
+    const fingerprint = sku + "|" + quantity;
+    if (this.#idempotency.has(key)) {
+      const prior = this.#idempotency.get(key);
+      if (prior.fingerprint !== fingerprint) throw new DomainError("IDEMPOTENCY_CONFLICT", "Idempotency key was already used for a different sale");
+      return { ...prior.sale, replayed: true };
+    }
+    const product = this.#accessories.get(sku);
+    if (!product) throw new DomainError("SKU_NOT_FOUND", "Helmet SKU not found", 404);
     if (product.quantity < quantity) throw new DomainError("INSUFFICIENT_STOCK", "Not enough helmet stock");
     const totalMinor = product.unitPriceMinor * quantity;
     const costMinor = product.unitCostMinor * quantity;
@@ -111,17 +121,23 @@ export class ReconditionHouseStore {
     product.quantity -= quantity;
     const sale = { id: this.#id("SAL"), sku: product.sku, quantity, totalMinor, costMinor, profitMinor: totalMinor - costMinor, currency: product.currency, idempotencyKey: key, createdAt: new Date().toISOString() };
     this.#ledger.push({ id: this.#id("LED"), accessoryId: product.id, type: "HELMET_SALE", quantity: -quantity, amountMinor: totalMinor, currency: product.currency, reference: sale.id, createdAt: sale.createdAt });
-    this.#idempotency.set(key, sale);
+    this.#idempotency.set(key, { sale, fingerprint });
     return { ...sale, replayed: false };
   }
 
   sellAsset(input = {}) {
     const key = required(input.idempotencyKey, "idempotencyKey");
-    if (this.#idempotency.has(key)) return { ...this.#idempotency.get(key), replayed: true };
-    const asset = this.#assets.get(required(input.assetId, "assetId"));
+    const assetId = required(input.assetId, "assetId");
+    const salePriceMinor = positive(input.salePriceMinor, "salePriceMinor", true);
+    const fingerprint = assetId + "|" + salePriceMinor;
+    if (this.#idempotency.has(key)) {
+      const prior = this.#idempotency.get(key);
+      if (prior.fingerprint !== fingerprint) throw new DomainError("IDEMPOTENCY_CONFLICT", "Idempotency key was already used for a different sale");
+      return { ...prior.sale, replayed: true };
+    }
+    const asset = this.#assets.get(assetId);
     if (!asset) throw new DomainError("ASSET_NOT_FOUND", "Asset not found", 404);
     if (asset.status !== "IN_STOCK") throw new DomainError("ASSET_NOT_AVAILABLE", "This asset is already sold or reserved");
-    const salePriceMinor = positive(input.salePriceMinor, "salePriceMinor", true);
     const totalCostMinor = asset.purchaseCostMinor + asset.repairCostMinor;
     if (!Number.isSafeInteger(totalCostMinor)) throw new DomainError("AMOUNT_OVERFLOW", "Asset cost exceeds supported range");
     const sale = { id: this.#id("SAL"), assetId: asset.id, salePriceMinor, purchaseCostMinor: asset.purchaseCostMinor, repairCostMinor: asset.repairCostMinor, totalCostMinor, profitMinor: salePriceMinor - totalCostMinor, currency: asset.currency, buyerName: String(input.buyerName || "").trim(), idempotencyKey: key, createdAt: new Date().toISOString() };
@@ -129,7 +145,7 @@ export class ReconditionHouseStore {
     asset.soldAt = sale.createdAt;
     asset.sale = sale;
     this.#ledger.push({ id: this.#id("LED"), assetId: asset.id, type: "ASSET_SALE", amountMinor: salePriceMinor, currency: asset.currency, reference: sale.id, createdAt: sale.createdAt });
-    this.#idempotency.set(key, sale);
+    this.#idempotency.set(key, { sale, fingerprint });
     return { ...sale, replayed: false };
   }
 
@@ -161,7 +177,8 @@ export class ReconditionHouseStore {
     if (!staff) throw new DomainError("STAFF_NOT_FOUND", "Staff member not found", 404);
     if (staff.status !== "ACTIVE") throw new DomainError("STAFF_INACTIVE", "Attendance cannot be recorded for inactive staff");
     const date = required(input.date, "date");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD");
+    const parsedDate = new Date(date + "T00:00:00Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD");
     const status = required(input.status, "status").toUpperCase();
     if (!["PRESENT", "ABSENT", "LEAVE", "HALF_DAY", "OFF"].includes(status)) throw new DomainError("INVALID_ATTENDANCE_STATUS", "Unsupported attendance status");
     const key = staff.id + ":" + date;
@@ -175,7 +192,7 @@ export class ReconditionHouseStore {
     const staff = this.#staff.get(required(input.staffId, "staffId"));
     if (!staff) throw new DomainError("STAFF_NOT_FOUND", "Staff member not found", 404);
     const period = required(input.period, "period");
-    if (!/^\d{4}-\d{2}$/.test(period)) throw new DomainError("INVALID_PERIOD", "Payroll period must use YYYY-MM");
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new DomainError("INVALID_PERIOD", "Payroll period must use YYYY-MM");
     const key = staff.id + ":" + period;
     if (this.#payroll.has(key)) throw new DomainError("PAYROLL_EXISTS", "Payroll already exists for this staff member and period");
     const bonusMinor = positive(input.bonusMinor ?? 0, "bonusMinor", true);
